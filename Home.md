@@ -66,25 +66,39 @@ Dans cette capture d'écran on peut voir que la connexion a été refusée sur l
 
 <img width="791" height="419" alt="image" src="https://github.com/user-attachments/assets/c5d16a7b-e619-4222-8174-684e741b3274" />
 
-On peut aussi voir sur celui ci que la connexion est refusée
-<img width="2270" height="430" alt="image" src="https://github.com/user-attachments/assets/105ab748-257f-4062-a016-d189a7c149b1" />
+### Ici on peut voir qu'il y a un probleme de résolution de nom donc probleme du coté DNS
 
+<img width="557" height="68" alt="image" src="https://github.com/user-attachments/assets/b2d14b9a-a791-443e-bae8-cd081060940e" />
+<img width="1317" height="201" alt="image" src="https://github.com/user-attachments/assets/d1551814-f6fb-456d-88cf-1105d6600057" />
+
+si on essaye d'interroger le résolveur on peut voir que il y a un probleme de récursion sur celui ci 
+
+<img width="718" height="191" alt="image" src="https://github.com/user-attachments/assets/ba9a3f87-3de6-461e-b3f6-ebb512414203" />
+
+Voila donc surement la cause principale du problème
 
 
 ## 3. Identification et description du problème
 
 * La connectivité réseau et le fonctionnement au niveau de la couche transport sont correct : le problème est à la couche applicative.
 
-Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.
-J'investigue et récolte un indice : mon fils a du chocolat sur le visage
-Hypothèse : mon fils a mangé le chocolat.
-Ici, le lien entre l'indice observé et l'hypothèse est assez évident.
-Votre hypothèse devrait vous indiquer une erreur probable dans les configurations. Allez à présent vérifier dans les fichiers de configuration si elle est correcte.
+* Il y a un problème évident de DNS
+
+* Mais après j'ai plus pensé que c'était la récursion qui posais problème
+
+Donc pour moi le bug est qu'il y a un problème de récursion de le fichier de configuration du serveur DNS
+Ici, le lien entre l'indice observé et l'hypothèse est assez évident. Même si je ne l'avais pas vu aux premier abords
+
+<img width="495" height="292" alt="image" src="https://github.com/user-attachments/assets/b7484bfb-0593-44f3-b0aa-30ae67dc7899" />
+Il manque l'adresse ip du réseau 192.168.0.0/24
+
 ## 4. Proposition de solution
 
-Une fois le problème identifié, il faut le corriger.
+Le problème peut simplement se régler en ajoutant l'adresse ip du réseau 192.168.0.0/24 dans le _Allow-recursion_
+<img width="639" height="485" alt="image" src="https://github.com/user-attachments/assets/6459b377-27db-4f11-9cba-5d0987b8c149" />
 
-Expliquez les changements effectués pour rétablir l'état attendu du système.
 Validez votre résolution :
-donnez les commandes à utiliser pour prouver que le bug est résolu.
-montrer une preuve (screenshot) que c'est bien le cas
+* dig google.com @192.168.0.2
+* ping google.com
+<img width="773" height="632" alt="image" src="https://github.com/user-attachments/assets/37793b15-a7e4-4e20-954b-dbaa851ca017" />
+
