@@ -1,7 +1,8 @@
 # Troubleshooting DNS
 * Auteur(s) : Ethan Scherlippens
-* Date : 26 novembre 2025
+* Date : 26 novembre 2025 -- 27 novembre 2025
 * Usage des IAG : Aucun.
+* Exercice 1
 
 ## 1. Bug Report
 
