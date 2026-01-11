@@ -1,58 +1,95 @@
-< Titre du travail >
-Auteur(s) :
-Date :
-Usage des IAGs :
-Note : Si vous utilisez une IAG pour autre chose que la correction orthographique ou la formulation (ex : rédaction, aide à la résolution de problème, ...), vous devez insérer à la fin de votre rapport un compte-rendu de cet usage (ex : prompts + réponses).
+# Troubleshooting Web
+* Auteur(s) : Ethan Scherlippens
+* Date : 11 janvier 2026 -- 15 janvier 2026
+* Usage des IAG : Aucun.
+* Exercice 1
 
-1. Bug Report
-Un bug report permet à l'utilisateur de documenter un problème afin que ceux qui s'occuperont de le résoudre disposent de suffisamment d'informations pour pouvoir reproduire le bug dans leur propre environnement de test.
+## 1. Bug Report
 
-Il doit donc contenir les informations suivantes :
+* Description du système sur lequel le bug s'est produit.
 
-Description du système sur lequel le bug s'est produit (quel OS dans quelle version, quel logiciel dans quelle version, etc.).
-Les circonstances dans lesquelles le bug s'est produit (quelles étapes pour arriver au bug? Quels inputs?)
-Le bug observé : description du résultat obtenu par rapport au résultat normalement attendu.
-2. Collecte des symptômes
-Après la description du bug vient la phase d'enquête. Vous devez récolter un maximum d'indices pour faire la lumière sur le problème rencontré. Pour cela, à vous d'utiliser les bons outils !
+* Le bug observé : le directeur se plaint de problèmes de connexion Internet ou d'accès aux services de l'entreprise.
 
-Dans ce rapport, pour chaque outil utilisé :
 
-Nommez-le
-Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres
-Indiquez quel serait le résultat que vous obtiendriez en situation normale (= output attendu)
-Donnez l'output obtenu (screenshot ou output textuel selon les circonstances)
-Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse)
+
+## 2. Collecte des symptômes
+
+Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres.
+Indiquez quel serait le résultat que vous obtiendriez en situation normale (= output attendu).
+Donnez l'output obtenu (screenshot ou output textuel selon les circonstances).
+Indiquez ce que vous déduisez de cet output (comparaison output attendu/output obtenu + analyse).
+### Connectivité réseau
+
+Pour vérifier la connectivité Internet, on effectue un ping vers un hôte distant.
+
+=> _Résultat attendu_ : Réception de messages ICMP Echo Reply.
+
+=> _Résultat obtenu_ : La machine distante (IP 8.8.8.8) a bien répondu aux sondes Ping, cfr ci-dessous.
+
+
+**Conclusion : le poste directeur dispose bien d'une connectivité IP.**
+
+### Couche transport
+
+On vérifie ici que le serveur DHCP écoute bien sur le bon port(67).
+
+
+Ce qui est bien le cas ici car _Local Address_ vaut bien 0.0.0.0:67 en UDP toujours.
+
+
+On peut même vérifier que le serveur DHCP a bien donné une adresse au poste Directeur cfr ci-dessus.
+
+**Conclusion tout semble bien aller sur la couche transport.**
+
+
 Liste des outils :
-Dans le cadre de ce cours, vous devez autant que possible utiliser systématiquement :
 
-Wireshark,
-netstat,
-les logs du/des services concernés
-Selon les cas, vous pourriez aussi utiliser :
+* Wireshark,
+* netstat,
+* ping,
+* traceroute,
+* ip a,
+* dig/nslookup,
+* affichage de fichiers systèmes
 
-ping,
-traceroute,
-ip a,
-dig/nslookup,
-affichage de fichiers systèmes,
-nmap, ...
-Note : Au stade actuel, vous ne devez toujours pas aller examiner les fichiers de configuration. Ce sont vos déductions qui vous indiqueront où regarder dans les configs.
+### Couche Applicative
 
-3. Identification et description du problème
-Sur base de vos indices, vous devriez à présent arriver à comprendre le problème.
+On peut voir une erreur de nom donc on peut soupçonner que le problème est le serveur DNS de ce labo 
+qui sert aussi de résolveur DNS.
 
-Décrivez et expliquez, sur base d'une synthèse des indices récoltés et des conclusions que vous en avez tiré, une hypothèse expliquant le bug observé. Il doit y avoir un lien clair entre les indices et l'hypothèse.
-Exemple fictif et non technique :
+Dans cette capture d'écran on peut voir que la connexion a été refusée sur le port 53 donc le problème a de plus en plus de chances d'être du DNS.
 
-Mon "bug" est la disparition du chocolat de l'armoire à friandise alors qu'il y avait une tablette complète une heure plus tôt.
-J'investigue et récolte un indice : mon fils a du chocolat sur le visage
-Hypothèse : mon fils a mangé le chocolat.
-Ici, le lien entre l'indice observé et l'hypothèse est assez évident.
-Votre hypothèse devrait vous indiquer une erreur probable dans les configurations. Allez à présent vérifier dans les fichiers de configuration si elle est correcte.
-4. Proposition de solution
-Une fois le problème identifié, il faut le corriger.
 
-Expliquez les changements effectués pour rétablir l'état attendu du système.
+### Ici on peut voir qu'il y a un problème de résolution de nom donc problème du côté DNS.
+
+
+Si on essaye d'interroger le résolveur on peut voir que il y a un problème de récursion sur celui ci.
+
+
+
+Voilà donc sûrement la cause principale du problème.
+
+
+## 3. Identification et description du problème
+
+* La connectivité réseau et le fonctionnement au niveau de la couche transport sont corrects : le problème est à la couche applicative.
+
+* Il y a un problème évident de DNS.
+
+* Mais après j'ai plus pensé que c'était la récursion qui posais problème.
+
+Donc pour moi le bug est qu'il y a un problème de récursion dans le fichier de configuration du serveur DNS.
+Ici, le lien entre l'indice observé et l'hypothèse est assez évident. Même si je ne l'avais pas vu aux premiers abords.
+
+
+Il manque l'adresse IP du réseau 192.168.0.0/24.
+
+## 4. Proposition de solution
+
+Le problème peut simplement se régler en ajoutant l'adresse ip du réseau 192.168.0.0/24 dans le _Allow-recursion_.
+
+
 Validez votre résolution :
-donnez les commandes à utiliser pour prouver que le bug est résolu.
-montrer une preuve (screenshot) que c'est bien le cas
+* dig google.com @192.168.0.2
+* ping google.com
+
