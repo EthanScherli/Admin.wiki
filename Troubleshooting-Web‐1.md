@@ -8,7 +8,22 @@
 
 * Description du système sur lequel le bug s'est produit.
 
-* Le bug observé : le directeur se plaint de problèmes de connexion Internet ou d'accès aux services de l'entreprise.
+* Le bug observé : L'entreprise Woodytoys vous contacte car son serveur web semble capricieux depuis la dernière maintenance, effectuée par un stagiaire.  Le serveur gère deux sites : le site www.woodytoys.lab et le site blog.woodytoys.lab.  Actuellement, l'adresse blog.woodytoys.lab affiche le site web principal au lieu du blog lui-même! . Pourriez-vous jeter un coup d'œil afin de trouver une solution au problème?
+
+* Le bug est reproductible en utilisant la simulation GNS3 fournie. Pour cela :
+
+  * Démarrer le logiciel GNS3 la VM fournie, en s'assurant que cette dernière dispose d'une connectivité Internet.
+  * Démarrer les deux postes clients et les deux serveurs.
+  * Sur le serveur DHCP : lancer la commande "dhcpd -d" dans le répertoire /etc/dhcp/.
+  * Sur le résolveur DNS : lancer la commande "named -g" dans le répertoire /etc/bind/.
+  * Sur le SOA : lancer la commande "named"
+
+Voici le schéma représentant l'infrastructure analysée, avec son adressage IP :
+<img width="859" height="675" alt="image" src="https://github.com/user-attachments/assets/84840205-51f7-431f-8bbf-bf2fa324f870" />
+
+* Pour mettre en évidence le bug, ouvrir une console sur le poste "direction" et ouvrir les deux pages concernées via un 
+"links http://www.woodytoys.lab." et "links http://blog.woodytoys.lab." : le blog renvoie vers la page principale et non le blog lui même
+
 
 
 
