@@ -17,14 +17,22 @@
   * Sur le serveur DHCP : lancer la commande "dhcpd -d" dans le répertoire /etc/dhcp/.
   * Sur le résolveur DNS : lancer la commande "named -g" dans le répertoire /etc/bind/.
   * Sur le SOA : lancer la commande "named"
+  * Sur le www : Lancer la commande apache2ctl start
+
 
 Voici le schéma représentant l'infrastructure analysée, avec son adressage IP :
 <img width="859" height="675" alt="image" src="https://github.com/user-attachments/assets/84840205-51f7-431f-8bbf-bf2fa324f870" />
 
-* Pour mettre en évidence le bug, ouvrir une console sur le poste "direction" et ouvrir les deux pages concernées via un 
-"links http://www.woodytoys.lab." et "links http://blog.woodytoys.lab." : le blog renvoie vers la page principale et non le blog lui même
+* Pour mettre en évidence le bug, ouvrir une console sur le poste "direction" et ouvrir les deux pages concernées via les commandes 
+links "http://www.woodytoys.lab" et links "http://blog.woodytoys.lab" : le blog renvoie vers la page principale et non le blog lui même
 
+links "http://www.woodytoys.lab"
 
+<img width="782" height="441" alt="image" src="https://github.com/user-attachments/assets/d1344f79-5ca8-4c7f-882a-1c4ece013133" />
+
+links "http://blog.woodytoys.lab"
+
+<img width="785" height="401" alt="image" src="https://github.com/user-attachments/assets/acfc94a0-d9a2-4202-9ebe-b9bb0b7ff484" />
 
 
 ## 2. Collecte des symptômes
@@ -37,6 +45,8 @@ Indiquez ce que vous déduisez de cet output (comparaison output attendu/output 
 
 Pour vérifier la connectivité Internet, on effectue un ping vers un hôte distant.
 
+<img width="597" height="136" alt="image" src="https://github.com/user-attachments/assets/9abcabde-2edb-4131-adc8-f124bebc26c6" />
+
 => _Résultat attendu_ : Réception de messages ICMP Echo Reply.
 
 => _Résultat obtenu_ : La machine distante (IP 8.8.8.8) a bien répondu aux sondes Ping, cfr ci-dessous.
@@ -48,9 +58,11 @@ Pour vérifier la connectivité Internet, on effectue un ping vers un hôte dist
 
 On vérifie ici que le serveur DHCP écoute bien sur le bon port(67).
 
+<img width="1006" height="154" alt="image" src="https://github.com/user-attachments/assets/074cb272-be10-4232-b0e0-6d4ab2da769a" />
 
 Ce qui est bien le cas ici car _Local Address_ vaut bien 0.0.0.0:67 en UDP toujours.
 
+<img width="798" height="322" alt="image" src="https://github.com/user-attachments/assets/6891ff67-359f-4690-bdd0-4afabb517c36" />
 
 On peut même vérifier que le serveur DHCP a bien donné une adresse au poste Directeur cfr ci-dessus.
 
@@ -62,49 +74,64 @@ Liste des outils :
 * Wireshark,
 * netstat,
 * ping,
-* traceroute,
 * ip a,
-* dig/nslookup,
+* links,
+* apache2,
 * affichage de fichiers systèmes
 
 ### Couche Applicative
 
-On peut voir une erreur de nom donc on peut soupçonner que le problème est le serveur DNS de ce labo 
-qui sert aussi de résolveur DNS.
+Tout les pings fonctionnent donc il n'y a pas de problèmes de noms.
 
-Dans cette capture d'écran on peut voir que la connexion a été refusée sur le port 53 donc le problème a de plus en plus de chances d'être du DNS.
+<img width="809" height="242" alt="image" src="https://github.com/user-attachments/assets/f3e05a8e-7798-408a-b36f-eab6524d8ad5" />
+ 
+**Il n'y a pas de problème de DNS**
 
+Http / Apache
 
-### Ici on peut voir qu'il y a un problème de résolution de nom donc problème du côté DNS.
+<img width="1648" height="781" alt="image" src="https://github.com/user-attachments/assets/f3275945-afc1-4766-b4f4-8c5364575c83" />
 
+La capture Wireshark montre que la connexion TCP vers le port 80 est établie mais on obtient jamais de réponse valide
 
-Si on essaye d'interroger le résolveur on peut voir que il y a un problème de récursion sur celui ci.
+C'est donc probablement un problème avec Apache/http. J'ai donc vérifié les VirtualHosts avec la commande apache2ctl -S
 
+<img width="1015" height="361" alt="image" src="https://github.com/user-attachments/assets/abd0b3ce-a975-4630-b5a8-e85655f8892f" />
 
-
-Voilà donc sûrement la cause principale du problème.
+On peut voir que blog.woodytoys.lab est configuré sur le mauvais port (8000 au lieu de 80).
+C'est donc ca notre problème
 
 
 ## 3. Identification et description du problème
 
 * La connectivité réseau et le fonctionnement au niveau de la couche transport sont corrects : le problème est à la couche applicative.
 
-* Il y a un problème évident de DNS.
+* Il y a un problème de numéro de ports pour blog.woodytoys.lab
 
-* Mais après j'ai plus pensé que c'était la récursion qui posais problème.
+Ici, le lien entre l'indice observé et l'hypothèse est assez évident. Il y a un problème de configuration dans les ports HTTP 
 
-Donc pour moi le bug est qu'il y a un problème de récursion dans le fichier de configuration du serveur DNS.
-Ici, le lien entre l'indice observé et l'hypothèse est assez évident. Même si je ne l'avais pas vu aux premiers abords.
+Comme en HTTP le port de base est le 80 à chaque fois que l'on essaye d'atteindre blog.woodytoys.lab on retombe sur www.woodytoys.lab qui est sur le bon port HTTP
 
+<img width="1192" height="289" alt="image" src="https://github.com/user-attachments/assets/a2ad8019-a083-4842-94a9-6683f279db94" />
 
-Il manque l'adresse IP du réseau 192.168.0.0/24.
+Ici on a le port de www.woodytoys.lab où l'on peut voir qu'il est bien configuré.
+
+<img width="1180" height="295" alt="image" src="https://github.com/user-attachments/assets/316dbf86-5a9c-4c9b-8dc0-89ed2dd72795" />
+
+Et ici on peut voir l'erreur le port HTTP n'est pas le bon (8000 à la place de 80).
+
 
 ## 4. Proposition de solution
 
-Le problème peut simplement se régler en ajoutant l'adresse ip du réseau 192.168.0.0/24 dans le _Allow-recursion_.
+Le problème peut simplement se régler en changeant le port dans le fichier de configuration de blog.woodytoys.lab (/etc/apache2/sites-enabled)
 
+<img width="1177" height="294" alt="image" src="https://github.com/user-attachments/assets/555930f6-6075-4b07-8485-2dbda4050b8c" />
+
+Ensuite plus qu'a redémarrer le serveur web.
 
 Validez votre résolution :
-* dig google.com @192.168.0.2
-* ping google.com
+* links http://blog.woodytoys.lab
+
+<img width="805" height="573" alt="image" src="https://github.com/user-attachments/assets/2e1daab8-f678-47cb-be9d-74e953502380" />
+
+
 
